@@ -1,0 +1,105 @@
+name: Deploy Cloudflare Worker (Every 3h)
+
+on:
+  schedule:
+    - cron: '0 */3 * * *'
+
+concurrency:
+  group: cloudflare-worker-deploy
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Check if main has moved
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: read
+    outputs:
+      should_deploy: ${{ steps.check_moved.outputs.should_deploy }}
+    steps:
+      - name: Compare main HEAD against last successful production deployment
+        id: check_moved
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          CURRENT_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+
+          last_sha=""
+          deployments=$(gh api "repos/${REPO}/deployments?environment=production&per_page=20" --jq '.[] | "\(.id) \(.sha)"')
+
+          if [ -n "$deployments" ]; then
+            while read -r dep_id dep_sha; do
+              [ -z "$dep_id" ] && continue
+              latest_state=$(gh api "repos/${REPO}/deployments/${dep_id}/statuses?per_page=1" --jq '.[0].state // ""')
+              if [ "$latest_state" = "success" ]; then
+                last_sha="$dep_sha"
+                break
+              fi
+            done <<< "$deployments"
+          fi
+
+          echo "Current main HEAD: ${CURRENT_SHA}"
+          echo "Last successful production deployment SHA: ${last_sha:-<none>}"
+
+          if [ -n "$last_sha" ] && [ "$last_sha" = "$CURRENT_SHA" ]; then
+            echo "main has not moved since last deploy (${CURRENT_SHA}); skipping."
+            echo "should_deploy=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "main has moved (${last_sha:-<none>} -> ${CURRENT_SHA}); proceeding with deploy."
+            echo "should_deploy=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy:
+    name: Deploy to Cloudflare Workers
+    needs: check
+    if: needs.check.outputs.should_deploy == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - name: Verify Cloudflare secrets are configured
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          missing=()
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            missing+=("CLOUDFLARE_API_TOKEN")
+          fi
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            missing+=("CLOUDFLARE_ACCOUNT_ID")
+          fi
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "::error::Missing required GitHub secret(s): ${missing[*]}. Configure them in repository Settings -> Secrets and variables -> Actions."
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Build production bundle
+        run: npm run build
+
+      - name: Deploy Cloudflare Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler deploy
