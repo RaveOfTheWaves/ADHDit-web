@@ -61,7 +61,22 @@ npm run cf:deploy:dry-run
 npm run cf:deploy
 ```
 
-### Option 2: Git-Connected Cloudflare Workers Builds
+### Option 2: GitHub Actions (Scheduled & Manual)
+
+This repository includes GitHub Actions workflows for CI and automated Cloudflare Workers deployment:
+
+- **CI ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml))**: Runs `npm ci`, `npm test`, `npm run build`, and `npx wrangler deploy --dry-run` on pull requests and pushes to `main`.
+- **Scheduled Deploy ([`.github/workflows/deploy-worker-scheduled.yml`](./.github/workflows/deploy-worker-scheduled.yml))**: Runs every 3 hours (`0 */3 * * *`). It checks the latest successful GitHub `production` deployment SHA against `main` HEAD and only runs tests, builds, and publishes via `npx wrangler deploy` when `main` has moved.
+- **Manual Deploy ([`.github/workflows/deploy-worker-manual.yml`](./.github/workflows/deploy-worker-manual.yml))**: Triggered on demand via `workflow_dispatch` from the **Actions** tab. Includes an optional `dry_run` boolean input (`false` by default) to build and run `npx wrangler deploy --dry-run` without publishing or requiring Cloudflare secrets. Live manual deploys target the `production` environment so the scheduled workflow recognizes the deployed commit.
+
+#### Required GitHub Repository Secrets
+
+Configure these secrets in **Settings → Secrets and variables → Actions** before running live deployments:
+
+- **`CLOUDFLARE_API_TOKEN`**: A Cloudflare API token with **Account → Workers Scripts → Edit** permission.
+- **`CLOUDFLARE_ACCOUNT_ID`**: Your Cloudflare Account ID (found on the right-hand sidebar of the Workers & Pages overview in the Cloudflare dashboard).
+
+### Option 3: Git-Connected Cloudflare Workers Builds
 
 1. In the Cloudflare dashboard, go to **Workers & Pages** → **Create** → **Workers** → **Import a repository**.
 2. Connect the GitHub repository **`RaveOfTheWaves/ADHDit-web`**.
