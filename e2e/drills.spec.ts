@@ -5,6 +5,7 @@ test.use({ serviceWorkers: 'block' });
 declare global {
   interface Window {
     playedTexts: string[];
+    keyerReady: boolean;
   }
 }
 
@@ -12,12 +13,14 @@ declare global {
 async function openApp(page: Page) {
   await page.addInitScript(() => {
     window.playedTexts = [];
+    window.keyerReady = false;
     const original = MessagePort.prototype.postMessage;
     MessagePort.prototype.postMessage = function (this: MessagePort, ...args: unknown[]) {
       const msg = args[0] as {
         type?: string;
         segments?: { kind: string; durationMs: number; groupIndex: number; charIndexInGroup: number }[];
       };
+      if (msg?.type === 'startLiveKeyer') window.keyerReady = true;
       if (msg?.type === 'playSchedule' && msg.segments) {
         const codes = new Map<string, string>();
         for (const s of msg.segments) {
@@ -106,8 +109,9 @@ test('keyer stops sending when the window loses focus', async ({ page }) => {
   await expect(page.getByTestId('keyer_mode_iambic')).toBeVisible();
   const decoded = page.getByTestId('keyer_decoded_text');
   const idle = await decoded.innerText();
+  await page.waitForFunction(() => window.keyerReady);
   await page.keyboard.down('z');
-  await page.waitForTimeout(300);
+  await expect(page.getByText(/^·{3,}$/)).toBeVisible();
   await page.evaluate(() => window.dispatchEvent(new Event('blur')));
   // A held dit never pauses long enough to decode, so new text proves the keyer went idle
   await expect(decoded).not.toHaveText(idle);
