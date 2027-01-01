@@ -4,6 +4,12 @@ A 100% client-side, offline-first Web Progressive Web App (PWA) for learning and
 
 **Upstream project:** This web PWA follows [measterct/ADHDit](https://github.com/measterct/ADHDit) (Android) for design and functionality parity. See [`UPSTREAM_PARITY.md`](./UPSTREAM_PARITY.md) for the synced upstream commit, feature parity matrix, and platform deltas.
 
+## Screenshots
+
+| Koch Setup | Short Groups | Instant Echo | Results & Diff |
+| :---: | :---: | :---: | :---: |
+| <img src="docs/screenshots/koch-lesson-setup.jpg" width="210" alt="Koch Lesson 1 setup showing Starter Pair K and M, active characters, and copy mode selector" /> | <img src="docs/screenshots/short-groups-drill.jpg" width="210" alt="Short Groups drill with live TX 600 Hz oscilloscope, Copy Tape, and lesson-only thumb pad" /> | <img src="docs/screenshots/instant-echo-drill.jpg" width="210" alt="Instant Echo drill for listening and tapping immediately with live streak" /> | <img src="docs/screenshots/lesson-results-diff.jpg" width="210" alt="Lesson results showing 100% pass with Levenshtein copy comparison grid" /> |
+
 ## Overview & Key Features
 
 - **100% Client-Side Offline PWA**: Runs entirely in the browser with no backend or accounts. Pre-caches all app assets, fonts, icons, and the AudioWorklet processor via Workbox for full offline use.
