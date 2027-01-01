@@ -33,7 +33,36 @@ npm run build
 
 # Preview production build locally
 npm run preview -- --port 4173
+
+# Preview production build with Cloudflare Workers Static Assets locally
+npm run cf:dev
 ```
+
+## Deploying to Cloudflare Workers
+
+ADHDit-web is configured for [Cloudflare Workers Static Assets](https://developers.cloudflare.com/workers/static-assets/) via [`wrangler.jsonc`](./wrangler.jsonc) and [`public/_headers`](./public/_headers), serving the 100% client-side PWA bundle from `dist/` with SPA fallback routing and PWA-safe cache headers.
+
+### Option 1: CLI Deploy (Wrangler)
+
+```sh
+# Authenticate once with your Cloudflare account
+npx wrangler login
+
+# Optional: validate wrangler.jsonc and bundle locally without uploading
+npm run cf:deploy:dry-run
+
+# Build and deploy to Cloudflare Workers
+npm run cf:deploy
+```
+
+### Option 2: Git-Connected Cloudflare Workers Builds
+
+1. In the Cloudflare dashboard, go to **Workers & Pages** → **Create** → **Workers** → **Import a repository**.
+2. Connect the GitHub repository **`RaveOfTheWaves/ADHDit-web`**.
+3. Configure the build settings:
+   - **Build command:** `npm run build`
+   - **Deploy command:** `npx wrangler deploy`
+4. Save and deploy. Every push to the connected branch will build the PWA and publish static assets automatically.
 
 ## Known iOS Safari & Browser Caveats
 
