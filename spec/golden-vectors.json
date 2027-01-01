@@ -1,0 +1,643 @@
+{
+  "specVersion": 1,
+  "description": "Shared cross-platform deterministic golden test vectors extracted from the Android Kotlin CW domain (LcwoCurriculum, Farnsworth timing, MorseScorer, AdaptiveOverloadEngine, CharacterMasteryTracker, CwKeyerDecoder, LocalBackupCodec) to guarantee parity across Android/KMP and Web PWA.",
+  "lcwo": {
+    "minLesson": 1,
+    "maxLesson": 40,
+    "passThresholdPercent": 90,
+    "kochSequence": [
+      "K", "M", "U", "R", "E", "S", "N", "A", "P", "T",
+      "L", "W", "I", ".", "J", "Z", "=", "F", "O", "Y",
+      ",", "V", "G", "5", "/", "Q", "9", "2", "H", "3",
+      "8", "B", "?", "4", "7", "C", "1", "D", "6", "0",
+      "X"
+    ],
+    "morseTable": {
+      "A": ".-",
+      "B": "-...",
+      "C": "-.-.",
+      "D": "-..",
+      "E": ".",
+      "F": "..-.",
+      "G": "--.",
+      "H": "....",
+      "I": "..",
+      "J": ".---",
+      "K": "-.-",
+      "L": ".-..",
+      "M": "--",
+      "N": "-.",
+      "O": "---",
+      "P": ".--.",
+      "Q": "--.-",
+      "R": ".-.",
+      "S": "...",
+      "T": "-",
+      "U": "..-",
+      "V": "...-",
+      "W": ".--",
+      "X": "-..-",
+      "Y": "-.--",
+      "Z": "--..",
+      "0": "-----",
+      "1": ".----",
+      "2": "..---",
+      "3": "...--",
+      "4": "....-",
+      "5": ".....",
+      "6": "-....",
+      "7": "--...",
+      "8": "---..",
+      "9": "----.",
+      ".": ".-.-.-",
+      ",": "--..--",
+      "?": "..--..",
+      "/": "-..-.",
+      "=": "-...-",
+      "-": "-....-"
+    },
+    "qwertyRows": [
+      ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0"],
+      ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P"],
+      ["A", "S", "D", "F", "G", "H", "J", "K", "L"],
+      ["Z", "X", "C", "V", "B", "N", "M"],
+      [".", ",", "?", "/", "="]
+    ],
+    "lessonCases": [
+      {
+        "lesson": 0,
+        "characters": ["K", "M"],
+        "newlyIntroduced": ["K", "M"]
+      },
+      {
+        "lesson": 1,
+        "characters": ["K", "M"],
+        "newlyIntroduced": ["K", "M"]
+      },
+      {
+        "lesson": 2,
+        "characters": ["K", "M", "U"],
+        "newlyIntroduced": ["U"]
+      },
+      {
+        "lesson": 13,
+        "characters": ["K", "M", "U", "R", "E", "S", "N", "A", "P", "T", "L", "W", "I", "."],
+        "newlyIntroduced": ["."]
+      },
+      {
+        "lesson": 16,
+        "characters": ["K", "M", "U", "R", "E", "S", "N", "A", "P", "T", "L", "W", "I", ".", "J", "Z", "="],
+        "newlyIntroduced": ["="]
+      },
+      {
+        "lesson": 40,
+        "expectedLength": 41,
+        "lastChar": "X",
+        "newlyIntroduced": ["X"]
+      },
+      {
+        "lesson": 99,
+        "expectedLength": 41,
+        "lastChar": "X",
+        "newlyIntroduced": ["X"]
+      }
+    ],
+    "displayAndLabels": [
+      { "char": "K", "displayMorse": "−·−", "label": "K" },
+      { "char": "=", "displayMorse": "−···−", "label": "= (BT)" },
+      { "char": "/", "displayMorse": "−··−·", "label": "/ (DN)" },
+      { "char": ".", "displayMorse": "·−·−·−", "label": ". (Dot)" },
+      { "char": ",", "displayMorse": "−−··−−", "label": ", (Comma)" },
+      { "char": "?", "displayMorse": "··−−··", "label": "? (IMI)" },
+      { "char": "-", "displayMorse": "−····−", "label": "- (Dash)" }
+    ]
+  },
+  "farnsworthTiming": {
+    "toleranceMs": 0.0001,
+    "cases": [
+      {
+        "name": "standard_20_20_ews0",
+        "input": { "charWpm": 20, "effWpm": 20, "extraWordSpacing": 0 },
+        "expected": {
+          "ditMs": 60.0,
+          "dahMs": 180.0,
+          "intraCharSpaceMs": 60.0,
+          "interCharSpaceMs": 180.0,
+          "interWordSpaceMs": 420.0
+        }
+      },
+      {
+        "name": "farnsworth_20_10_ews0",
+        "input": { "charWpm": 20, "effWpm": 10, "extraWordSpacing": 0 },
+        "expected": {
+          "ditMs": 60.0,
+          "dahMs": 180.0,
+          "intraCharSpaceMs": 60.0,
+          "interCharSpaceMs": 653.6842105263158,
+          "interWordSpaceMs": 1525.2631578947369
+        }
+      },
+      {
+        "name": "farnsworth_20_10_ews2",
+        "input": { "charWpm": 20, "effWpm": 10, "extraWordSpacing": 2 },
+        "expected": {
+          "ditMs": 60.0,
+          "dahMs": 180.0,
+          "intraCharSpaceMs": 60.0,
+          "interCharSpaceMs": 653.6842105263158,
+          "interWordSpaceMs": 3050.5263157894738
+        }
+      },
+      {
+        "name": "farnsworth_25_12_ews1",
+        "input": { "charWpm": 25, "effWpm": 12, "extraWordSpacing": 1 },
+        "expected": {
+          "ditMs": 48.0,
+          "dahMs": 144.0,
+          "intraCharSpaceMs": 48.0,
+          "interCharSpaceMs": 554.5263157894736,
+          "interWordSpaceMs": 1940.842105263158
+        }
+      },
+      {
+        "name": "eff_clamped_to_char_15_30",
+        "input": { "charWpm": 15, "effWpm": 30, "extraWordSpacing": 0 },
+        "expected": {
+          "ditMs": 80.0,
+          "dahMs": 240.0,
+          "intraCharSpaceMs": 80.0,
+          "interCharSpaceMs": 240.0,
+          "interWordSpaceMs": 560.0
+        }
+      },
+      {
+        "name": "clamped_low_3_1_ews_neg1",
+        "input": { "charWpm": 3, "effWpm": 1, "extraWordSpacing": -1 },
+        "expected": {
+          "ditMs": 240.0,
+          "dahMs": 720.0,
+          "intraCharSpaceMs": 240.0,
+          "interCharSpaceMs": 720.0,
+          "interWordSpaceMs": 1680.0
+        }
+      },
+      {
+        "name": "clamped_high_99_50_ews5",
+        "input": { "charWpm": 99, "effWpm": 50, "extraWordSpacing": 5 },
+        "expected": {
+          "ditMs": 20.0,
+          "dahMs": 60.0,
+          "intraCharSpaceMs": 20.0,
+          "interCharSpaceMs": 91.57894736842105,
+          "interWordSpaceMs": 534.2105263157895
+        }
+      }
+    ],
+    "durationEstimates": [
+      {
+        "groups": ["KM", "UR"],
+        "charWpm": 20,
+        "effWpm": 10,
+        "extraWordSpacing": 0,
+        "expectedSeconds": 5
+      },
+      {
+        "groups": ["PARIS"],
+        "charWpm": 20,
+        "effWpm": 20,
+        "extraWordSpacing": 0,
+        "expectedSeconds": 3
+      }
+    ]
+  },
+  "morseScorer": {
+    "normalizeCases": [
+      { "raw": "kmure snapt", "expected": "KMURESNAPT" },
+      { "raw": "5nn US-1234 /P!", "expected": "5NNUS-1234/P" },
+      { "raw": "k·m? =.,", "expected": "KM?=.," }
+    ],
+    "scoreCases": [
+      {
+        "name": "single_missing_no_cascade",
+        "sentRaw": "KMURE SNAPT",
+        "copiedRaw": "KMUR SNAPT",
+        "expected": {
+          "accuracyPercent": 90,
+          "passedLesson": true,
+          "totalChars": 10,
+          "correctChars": 9,
+          "errorCount": 1,
+          "weakChars": ["E"],
+          "confusionPairs": [],
+          "diffTokens": [
+            { "expected": "K", "actual": "K", "kind": "MATCH" },
+            { "expected": "M", "actual": "M", "kind": "MATCH" },
+            { "expected": "U", "actual": "U", "kind": "MATCH" },
+            { "expected": "R", "actual": "R", "kind": "MATCH" },
+            { "expected": "E", "actual": null, "kind": "MISSING" },
+            { "expected": "S", "actual": "S", "kind": "MATCH" },
+            { "expected": "N", "actual": "N", "kind": "MATCH" },
+            { "expected": "A", "actual": "A", "kind": "MATCH" },
+            { "expected": "P", "actual": "P", "kind": "MATCH" },
+            { "expected": "T", "actual": "T", "kind": "MATCH" }
+          ]
+        }
+      },
+      {
+        "name": "truncated_fail",
+        "sentRaw": "KMURE SNAPT",
+        "copiedRaw": "KMUR",
+        "expected": {
+          "accuracyPercent": 40,
+          "passedLesson": false,
+          "totalChars": 10,
+          "correctChars": 4,
+          "errorCount": 6,
+          "confusionPairs": []
+        }
+      },
+      {
+        "name": "confusion_pair_r_u",
+        "sentRaw": "KRMUK",
+        "copiedRaw": "KUMRK",
+        "expected": {
+          "accuracyPercent": 60,
+          "passedLesson": false,
+          "totalChars": 5,
+          "correctChars": 3,
+          "errorCount": 2,
+          "confusionPairs": [["R", "U"]]
+        }
+      },
+      {
+        "name": "extra_char_insertion",
+        "sentRaw": "KMU",
+        "copiedRaw": "KMUX",
+        "expected": {
+          "accuracyPercent": 67,
+          "passedLesson": false,
+          "totalChars": 3,
+          "correctChars": 3,
+          "errorCount": 1,
+          "weakChars": [],
+          "confusionPairs": [],
+          "diffTokens": [
+            { "expected": "K", "actual": "K", "kind": "MATCH" },
+            { "expected": "M", "actual": "M", "kind": "MATCH" },
+            { "expected": "U", "actual": "U", "kind": "MATCH" },
+            { "expected": null, "actual": "X", "kind": "EXTRA" }
+          ]
+        }
+      },
+      {
+        "name": "empty_sent",
+        "sentRaw": "   ",
+        "copiedRaw": "KM",
+        "expected": {
+          "accuracyPercent": 0,
+          "passedLesson": false,
+          "totalChars": 0,
+          "correctChars": 0,
+          "errorCount": 0,
+          "weakChars": [],
+          "confusionPairs": [],
+          "diffTokens": []
+        }
+      }
+    ],
+    "headCopyCases": [
+      {
+        "name": "two_of_three_groups",
+        "groups": ["KMU", "RES", "NAP"],
+        "gotItFlags": [true, false, true],
+        "expected": {
+          "accuracyPercent": 67,
+          "passedLesson": false,
+          "totalChars": 9,
+          "correctChars": 6,
+          "errorCount": 3
+        }
+      },
+      {
+        "name": "all_passed",
+        "groups": ["KMU", "RES"],
+        "gotItFlags": [true, true],
+        "expected": {
+          "accuracyPercent": 100,
+          "passedLesson": true,
+          "totalChars": 6,
+          "correctChars": 6,
+          "errorCount": 0
+        }
+      }
+    ]
+  },
+  "adaptiveOverload": {
+    "overloadAccuracyThreshold": 85,
+    "buildPlanCases": [
+      {
+        "name": "lesson3_deep_recovery",
+        "input": {
+          "lesson": 3,
+          "baseCharWpm": 20,
+          "baseEffWpm": 10,
+          "baseExtraWordSpacing": 0,
+          "baseGroupLength": 5,
+          "recentSessions": [
+            { "lessonNumber": 3, "accuracyPercent": 68, "weakChars": ["R", "U"] },
+            { "lessonNumber": 3, "accuracyPercent": 76, "weakChars": ["R"] }
+          ],
+          "explicitFocusChars": [],
+          "adaptiveEnabled": true
+        },
+        "expected": {
+          "stepBackLevel": 2,
+          "targetEffWpm": 10,
+          "effectiveEffWpm": 7,
+          "targetExtraWordSpacing": 0,
+          "effectiveExtraWordSpacing": 2,
+          "adaptiveGroupLength": 2,
+          "focusChars": ["R", "U"],
+          "statusSummary": "Step-back 20/7 WPM · Contrast R↔U"
+        }
+      },
+      {
+        "name": "lesson3_gentle_stepback_with_partner",
+        "input": {
+          "lesson": 3,
+          "baseCharWpm": 20,
+          "baseEffWpm": 10,
+          "baseExtraWordSpacing": 0,
+          "baseGroupLength": 4,
+          "recentSessions": [
+            { "lessonNumber": 3, "accuracyPercent": 80, "weakChars": ["U"] }
+          ],
+          "explicitFocusChars": [],
+          "adaptiveEnabled": true
+        },
+        "expected": {
+          "stepBackLevel": 1,
+          "targetEffWpm": 10,
+          "effectiveEffWpm": 8,
+          "targetExtraWordSpacing": 0,
+          "effectiveExtraWordSpacing": 1,
+          "adaptiveGroupLength": 3,
+          "focusChars": ["U", "K"],
+          "statusSummary": "Step-back 20/8 WPM · Contrast U↔K"
+        }
+      },
+      {
+        "name": "adaptive_disabled_passthrough",
+        "input": {
+          "lesson": 3,
+          "baseCharWpm": 20,
+          "baseEffWpm": 10,
+          "baseExtraWordSpacing": 1,
+          "baseGroupLength": 5,
+          "recentSessions": [
+            { "lessonNumber": 3, "accuracyPercent": 50, "weakChars": ["R"] }
+          ],
+          "explicitFocusChars": [],
+          "adaptiveEnabled": false
+        },
+        "expected": {
+          "stepBackLevel": 0,
+          "targetEffWpm": 10,
+          "effectiveEffWpm": 10,
+          "targetExtraWordSpacing": 1,
+          "effectiveExtraWordSpacing": 1,
+          "adaptiveGroupLength": 5,
+          "focusChars": [],
+          "statusSummary": null
+        }
+      }
+    ],
+    "updateLivePlanCases": [
+      {
+        "name": "step_up_after_3_streak",
+        "input": {
+          "current": {
+            "stepBackLevel": 2,
+            "targetEffWpm": 10,
+            "effectiveEffWpm": 7,
+            "targetExtraWordSpacing": 0,
+            "effectiveExtraWordSpacing": 2,
+            "adaptiveGroupLength": 2,
+            "focusChars": ["R", "U"],
+            "statusSummary": "Step-back 20/7 WPM · Contrast R↔U"
+          },
+          "baseCharWpm": 20,
+          "recentOutcomes": [false, true, true, true],
+          "currentStreak": 3,
+          "lastExpected": "R",
+          "lastTapped": "R",
+          "unlockedChars": ["K", "M", "U", "R"]
+        },
+        "expected": {
+          "stepBackLevel": 1,
+          "effectiveEffWpm": 8,
+          "effectiveExtraWordSpacing": 1,
+          "focusChars": ["R", "U"],
+          "statusSummary": "Easing up 20/8 WPM"
+        }
+      },
+      {
+        "name": "live_step_back_on_two_misses",
+        "input": {
+          "current": {
+            "stepBackLevel": 0,
+            "targetEffWpm": 10,
+            "effectiveEffWpm": 10,
+            "targetExtraWordSpacing": 0,
+            "effectiveExtraWordSpacing": 0,
+            "adaptiveGroupLength": 3,
+            "focusChars": [],
+            "statusSummary": null
+          },
+          "baseCharWpm": 20,
+          "recentOutcomes": [true, true, false, false],
+          "currentStreak": 0,
+          "lastExpected": "R",
+          "lastTapped": "U",
+          "unlockedChars": ["K", "M", "U", "R"]
+        },
+        "expected": {
+          "stepBackLevel": 1,
+          "effectiveEffWpm": 8,
+          "effectiveExtraWordSpacing": 1,
+          "focusChars": ["R", "U"],
+          "statusSummary": "Live step-back 20/8 WPM · Focus R↔U"
+        }
+      }
+    ]
+  },
+  "characterMastery": {
+    "stripLogPrefixCases": [
+      { "input": "[QSO POTA] K1MRE US-1234", "expected": "K1MRE US-1234" },
+      { "input": "[QSO TEST] DL2XYZ 5NN 14", "expected": "DL2XYZ 5NN 14" },
+      { "input": "KMUR", "expected": "KMUR" }
+    ],
+    "matrixCase": {
+      "highestUnlockedLesson": 3,
+      "sessions": [
+        {
+          "lessonNumber": 3,
+          "copyMode": "TAP_PAD",
+          "sentText": "KMUR KMUR KMUR",
+          "copiedText": "KMUK KMUK KMUR",
+          "accuracyPercent": 83,
+          "weakChars": ["R"]
+        }
+      ],
+      "expectedLength": 41,
+      "expectedCells": [
+        { "char": "K", "tier": "MASTERED", "accuracyPercent": 100, "attempts": 3, "errors": 0 },
+        { "char": "M", "tier": "MASTERED", "accuracyPercent": 100, "attempts": 3, "errors": 0 },
+        { "char": "U", "tier": "MASTERED", "accuracyPercent": 100, "attempts": 3, "errors": 0 },
+        { "char": "R", "tier": "NEEDS_WORK", "accuracyPercent": 33, "attempts": 3, "errors": 2 },
+        { "char": "E", "tier": "LOCKED", "accuracyPercent": null, "attempts": 0, "errors": 0 }
+      ],
+      "expectedWeakest": ["R"]
+    }
+  },
+  "cwKeyerDecoder": {
+    "decodeCases": [
+      { "symbols": "-.-", "expected": "K" },
+      { "symbols": "--.-", "expected": "Q" },
+      { "symbols": ".....", "expected": "5" },
+      { "symbols": "-....-", "expected": "-" },
+      { "symbols": "........", "expected": null }
+    ],
+    "straightKeyCases": [
+      {
+        "pressMs": 62,
+        "charWpm": 20,
+        "expected": { "element": ".", "idealMs": 60, "verdict": "Crisp dit" }
+      },
+      {
+        "pressMs": 175,
+        "charWpm": 20,
+        "expected": { "element": "-", "idealMs": 180, "verdict": "Crisp dah" }
+      },
+      {
+        "pressMs": 95,
+        "charWpm": 20,
+        "expected": { "element": ".", "idealMs": 60, "verdict": "Slightly long" }
+      },
+      {
+        "pressMs": 122,
+        "charWpm": 20,
+        "expected": { "element": "-", "idealMs": 180, "verdict": "Slightly short" }
+      }
+    ]
+  },
+  "localBackupCodec": {
+    "formatVersion": 1,
+    "exportedAtMs": 1700000600000,
+    "validRoundTripPayload": {
+      "app": "ADHDit",
+      "formatVersion": 1,
+      "exportedAtMs": 1700000600000,
+      "progress": {
+        "currentLesson": 7,
+        "highestUnlockedLesson": 9,
+        "charWpm": 22,
+        "effWpm": 14,
+        "toneHz": 650,
+        "groupLength": 3,
+        "drillDurationSec": 90,
+        "copyMode": "INSTANT_ECHO",
+        "padLayout": "QWERTY",
+        "extraWordSpacing": 2,
+        "totalSessions": 18,
+        "totalCharsCopied": 1420,
+        "createdAt": 1700000000000,
+        "updatedAt": 1700000500000
+      },
+      "operatorPrefs": {
+        "darkThemeEnabled": false,
+        "qrnLevel": 0.14,
+        "qsbFading": true,
+        "pitchDriftHz": 35,
+        "dxKochFilterEnabled": true,
+        "shadowSpokenRevealEnabled": false,
+        "shadowDelayMs": 1200,
+        "adaptiveProtectionEnabled": false,
+        "sprintTargetMinutes": 10,
+        "paddlesReversed": true
+      },
+      "sessions": [
+        {
+          "lessonNumber": 7,
+          "charWpm": 22,
+          "effWpm": 14,
+          "groupLength": 3,
+          "copyMode": "TAP_PAD",
+          "accuracyPercent": 94,
+          "passedLesson": true,
+          "totalChars": 30,
+          "correctChars": 28,
+          "durationSec": 60,
+          "sentText": "KMU RES NAP",
+          "copiedText": "KMU RES NAP",
+          "weakChars": ["R", "U"],
+          "createdAt": 1700000400000
+        },
+        {
+          "lessonNumber": 7,
+          "charWpm": 22,
+          "effWpm": 14,
+          "groupLength": 0,
+          "copyMode": "HEAD_COPY",
+          "accuracyPercent": 96,
+          "passedLesson": true,
+          "totalChars": 26,
+          "correctChars": 25,
+          "durationSec": 42,
+          "sentText": "[QSO POTA] W1AW US-1234 5NN CT",
+          "copiedText": "W1AW US-1234 5NN CT",
+          "weakChars": [],
+          "createdAt": 1700000450000
+        }
+      ]
+    },
+    "clampingInput": {
+      "app": "ADHDit",
+      "formatVersion": 1,
+      "progress": {
+        "currentLesson": 99,
+        "highestUnlockedLesson": 2,
+        "charWpm": 15,
+        "effWpm": 40,
+        "toneHz": 50,
+        "groupLength": 99,
+        "drillDurationSec": 9999
+      },
+      "operatorPrefs": {
+        "qrnLevel": 5.0,
+        "pitchDriftHz": 500,
+        "shadowDelayMs": 100,
+        "sprintTargetMinutes": 99
+      },
+      "sessions": []
+    },
+    "clampingExpected": {
+      "progress": {
+        "currentLesson": 40,
+        "highestUnlockedLesson": 40,
+        "charWpm": 15,
+        "effWpm": 15,
+        "toneHz": 300,
+        "groupLength": 5,
+        "drillDurationSec": 300
+      },
+      "operatorPrefs": {
+        "qrnLevel": 0.25,
+        "pitchDriftHz": 100,
+        "shadowDelayMs": 400,
+        "sprintTargetMinutes": 15
+      }
+    },
+    "invalidInputs": ["", "   ", "not json", "{\"hello\":\"world\"}"]
+  }
+}

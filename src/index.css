@@ -1,0 +1,179 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: 'Space Grotesk';
+  src: url('/fonts/space_grotesk.ttf') format('truetype');
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('/fonts/plus_jakarta_sans.ttf') format('truetype');
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/jetbrains_mono.ttf') format('truetype');
+  font-weight: 400 700;
+  font-display: swap;
+}
+
+/* Precision Radio Console (Dark Signature Palette — matching Android Color.kt) */
+:root,
+html.dark {
+  --bg: #0B0F14;
+  --surface: #121821;
+  --surface-low: #121821;
+  --surface-lowest: #0B0F14;
+  --surface-high: #1A2230;
+  --surface-highest: #232D3F;
+  --outline: #2E3B4E;
+  --outline-variant: #1F2937;
+
+  --primary: #F59E0B;
+  --primary-bright: #FFC145;
+  --primary-container: #3A2706;
+  --on-primary: #1E1300;
+  --on-primary-container: #FFC145;
+
+  --secondary: #10B981;
+  --secondary-container: #063425;
+  --on-secondary: #002116;
+  --on-secondary-container: #10B981;
+
+  --tertiary: #38BDF8;
+  --tertiary-container: #0A2A3B;
+  --on-tertiary: #002433;
+  --on-tertiary-container: #38BDF8;
+
+  --error: #F43F5E;
+  --error-container: #3D0C17;
+  --on-error: #FFFFFF;
+  --on-error-container: #FFB4BE;
+
+  --text-primary: #F1F5F9;
+  --text-secondary: #94A3B8;
+  color-scheme: dark;
+}
+
+/* Warm Field Logbook (Light Palette — matching Android Color.kt) */
+html.light {
+  --bg: #F7F5F0;
+  --surface: #FFFFFF;
+  --surface-low: #F7F5F0;
+  --surface-lowest: #FFFFFF;
+  --surface-high: #EDEAE2;
+  --surface-highest: #E3DFD4;
+  --outline: #CBD2DC;
+  --outline-variant: #E2E6EC;
+
+  --primary: #B45309;
+  --primary-bright: #D97706;
+  --primary-container: #FEF3C7;
+  --on-primary: #FFFFFF;
+  --on-primary-container: #451A03;
+
+  --secondary: #047857;
+  --secondary-container: #D1FAE5;
+  --on-secondary: #FFFFFF;
+  --on-secondary-container: #022C22;
+
+  --tertiary: #0369A1;
+  --tertiary-container: #E0F2FE;
+  --on-tertiary: #FFFFFF;
+  --on-tertiary-container: #082F49;
+
+  --error: #BE123C;
+  --error-container: #FFE4E6;
+  --on-error: #FFFFFF;
+  --on-error-container: #4C0519;
+
+  --text-primary: #0F172A;
+  --text-secondary: #475569;
+  color-scheme: light;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg);
+  color: var(--text-primary);
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  overscroll-behavior: none;
+}
+
+.font-display {
+  font-family: 'Space Grotesk', system-ui, sans-serif;
+}
+
+.font-mono-cw {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+/* Tactile CW Pads & Keyer Paddles: prevent iOS zoom, selection, and callout */
+.cw-tactile {
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* Custom Range Sliders matching Radio Console aesthetic */
+input[type='range'].cw-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface-highest);
+  outline: none;
+}
+
+input[type='range'].cw-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--slider-accent, var(--primary));
+  border: 2px solid var(--bg);
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+input[type='range'].cw-slider::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--slider-accent, var(--primary));
+  border: 2px solid var(--bg);
+  cursor: pointer;
+}
+
+/* Subtle horizontal scrollbar hiding for compact strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Safe area padding helpers for iPhone notched Safari standalone PWA */
+.pb-safe {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+.pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
