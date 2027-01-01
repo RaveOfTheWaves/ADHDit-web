@@ -39,6 +39,7 @@ This repository tracks design and functionality parity with the upstream Android
 | **Local Persistence** | Room / SharedPreferences | IndexedDB + LocalStorage (`src/storage/localDb.ts`); browser storage eviction policies apply unless installed/persistent |
 | **Backup Import / Export** | Android Storage Access Framework (SAF) | Browser file download / `<input type="file">` picker (same `formatVersion: 1` JSON payload) |
 | **Offline Distribution** | APK / Play Store install | Service Worker + Web App Manifest via `vite-plugin-pwa` (Workbox) |
+| **Mastery stats for drills finished early** | Unplayed characters count as misses | Only graded characters count (`totalChars` limits `sentText`); spaces in head-copied bursts are not graded |
 
 ## How to Sync Upstream Changes
 

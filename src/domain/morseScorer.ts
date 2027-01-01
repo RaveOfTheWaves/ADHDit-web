@@ -185,6 +185,7 @@ export function scoreHeadCopy(
     const passed = gotItFlags[idx] === true;
     for (let c = 0; c < group.length; c++) {
       const ch = group[c];
+      if (!(ch in MORSE_TABLE)) continue; // spaces inside bursts such as "5NN CT"
       totalChars++;
       totalByChar.set(ch, (totalByChar.get(ch) ?? 0) + 1);
       if (passed) {

@@ -11,6 +11,7 @@ import { OnAirScreen } from './screens/OnAirScreen';
 import { PracticeScreen } from './screens/PracticeScreen';
 import { SettingsScreen } from './screens/SettingsScreen';
 import { StatsScreen } from './screens/StatsScreen';
+import { useAppUpdate } from './state/useAppUpdate';
 import { useAdhditController } from './state/useAdhditController';
 
 type AppTab = 'PRACTICE' | 'ON_AIR' | 'LESSONS' | 'STATS' | 'SETTINGS';
@@ -30,6 +31,7 @@ const TABS: {
 
 export function App() {
   const ctrl = useAdhditController();
+  const { updateReady, applyUpdate } = useAppUpdate();
   const [selectedTab, setSelectedTab] = useState<AppTab>('PRACTICE');
 
   const hideChrome = ctrl.drillState.phase !== 'IDLE';
@@ -166,6 +168,25 @@ export function App() {
       {/* Main Centered Radio Console Column */}
       <main className="flex-1 min-h-0 flex justify-center overflow-hidden relative">
         <div className="w-full max-w-[700px] h-full flex flex-col overflow-hidden">
+          {updateReady && !hideChrome && (
+            <div
+              role="status"
+              data-testid="update_banner"
+              className="shrink-0 mx-4 mt-3 pl-4 pr-2 py-2 rounded-xl border flex items-center justify-between gap-3 text-sm font-medium"
+              style={{ backgroundColor: 'var(--surface-high)', borderColor: 'var(--primary)' }}
+            >
+              A new version is ready
+              <button
+                type="button"
+                data-testid="update_reload_button"
+                onClick={applyUpdate}
+                className="h-11 px-4 rounded-xl font-bold cursor-pointer"
+                style={{ backgroundColor: 'var(--primary)', color: 'var(--on-primary)' }}
+              >
+                Reload
+              </button>
+            </div>
+          )}
           {!ctrl.loaded ? (
             <div className="flex-1 flex items-center justify-center">
               <div

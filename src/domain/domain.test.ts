@@ -423,4 +423,29 @@ describe('Domain Generators, QSO Simulator, and QSO Logbook Mastery', () => {
     expect(promptsForDeck('CONTEST', 3)).toContain('CQ TEST');
     expect(promptsForDeck('FREE_KEY', 3)).toEqual([]);
   });
+
+  it('ignores the unplayed remainder of drills finished early', () => {
+    const base = { accuracyPercent: 100, weakChars: [] };
+    const early = [
+      { ...base, copyMode: 'TAP_PAD' as const, sentText: 'KMU RKM URK', copiedText: 'KM', totalChars: 2 },
+      {
+        ...base,
+        copyMode: 'HEAD_COPY' as const,
+        sentText: 'KM UR',
+        copiedText: '1/1 bursts head-copied',
+        totalChars: 2,
+      },
+    ];
+    const matrix = computeMasteryMatrix(early, 3);
+    const cell = (ch: string) => matrix.find((c) => c.char === ch);
+    expect(cell('K')).toMatchObject({ attempts: 2, errors: 0, accuracyPercent: 100 });
+    expect(cell('M')).toMatchObject({ attempts: 2, errors: 0, accuracyPercent: 100 });
+    expect(cell('U')).toMatchObject({ attempts: 0, tier: 'UNDRILLED' });
+  });
+
+  it('does not grade spaces inside head-copied bursts', () => {
+    const score = scoreHeadCopy(['5NN CT', 'TU K'], [true, false]);
+    expect(score.totalChars).toBe(8);
+    expect(score.weakChars).not.toContain(' ');
+  });
 });

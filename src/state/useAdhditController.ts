@@ -978,8 +978,8 @@ export function useAdhditController() {
       const playedChars = state.playback.totalCharsPlayed;
       const totalSentChars = state.groups.reduce((acc, g) => acc + g.length, 0);
       const effectiveSent =
-        !state.audioFinished && playedChars >= 1 && playedChars < totalSentChars
-          ? state.groups.join('').slice(0, playedChars)
+        !state.audioFinished && playedChars < totalSentChars
+          ? state.groups.join('').slice(0, Math.max(1, playedChars))
           : sentFull;
       score = scoreMorseCopy(effectiveSent, state.copiedInput);
     }
@@ -1181,14 +1181,9 @@ export function useAdhditController() {
         setDrillState((prev) => ({ ...prev, phase: 'RUNNING', elapsedSec: 0 }));
         drillRef.current = { ...drillRef.current, phase: 'RUNNING', elapsedSec: 0 };
 
+        // Runs for the whole drill: answers and replays bump drillRunIdRef, so it must not be
+        // tied to runId. stopAllTimersAndAudio() clears it on finish, abort, and restart.
         elapsedTimerRef.current = window.setInterval(() => {
-          if (drillRunIdRef.current !== runId || drillRef.current.phase !== 'RUNNING') {
-            if (elapsedTimerRef.current !== null) {
-              window.clearInterval(elapsedTimerRef.current);
-              elapsedTimerRef.current = null;
-            }
-            return;
-          }
           setDrillState((prev) => ({ ...prev, elapsedSec: prev.elapsedSec + 1 }));
         }, 1000);
 
@@ -1576,6 +1571,9 @@ export function useAdhditController() {
   const replayCurrentItem = useCallback(() => {
     const state = drillRef.current;
     if (state.phase !== 'RUNNING') return;
+    // While feedback shows, the advance to the next item is pending on the current run id.
+    // Replaying here would cancel it and leave the drill stuck.
+    if (state.echoFeedback !== null || state.burstFeedback !== null) return;
     const runId = ++drillRunIdRef.current;
     audioRef.current?.stopImmediately();
 
