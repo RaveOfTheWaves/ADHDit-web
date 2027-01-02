@@ -43,6 +43,7 @@ import {
 } from './localBackupCodec';
 import type { DrillTrack, PracticeSessionDoc } from './models';
 import {
+  gradedPortion,
   normalizeMorseText,
   scoreHeadCopy,
   scoreMorseCopy,
@@ -447,5 +448,20 @@ describe('Domain Generators, QSO Simulator, and QSO Logbook Mastery', () => {
     const score = scoreHeadCopy(['5NN CT', 'TU K'], [true, false]);
     expect(score.totalChars).toBe(8);
     expect(score.weakChars).not.toContain(' ');
+  });
+
+  it('grades only the played characters, without counting spaces inside bursts', () => {
+    const groups = ['NR TT4', '5NN CT'];
+    expect(gradedPortion(groups, 3, false)).toBe('NRT');
+    expect(gradedPortion(groups, 10, false)).toBe('NRTT45NNCT');
+    expect(gradedPortion(groups, 0, false)).toBe('N');
+    expect(gradedPortion(groups, 0, true)).toBe('NRTT45NNCT');
+  });
+
+  it('assumes the whole drill was graded when a backup session has no totalChars', () => {
+    const res = decodeLocalBackup(
+      JSON.stringify({ app: 'ADHDit', progress: {}, sessions: [{ sentText: '[QSO POTA] KM UR' }] }),
+    );
+    expect(res.ok && res.payload.sessions[0].totalChars).toBe(4);
   });
 });

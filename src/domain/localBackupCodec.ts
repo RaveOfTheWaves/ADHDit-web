@@ -1,3 +1,4 @@
+import { stripLogPrefix } from './characterMasteryTracker';
 import { clamp } from './lcwoCurriculum';
 import {
   type BackupOperatorPrefs,
@@ -7,6 +8,7 @@ import {
   type PracticeSessionDoc,
   type UserProgressDoc,
 } from './models';
+import { normalizeMorseText } from './morseScorer';
 
 export const BACKUP_FORMAT_VERSION = 1;
 const MAX_IMPORT_SESSIONS = 500;
@@ -216,7 +218,10 @@ export function decodeLocalBackup(
         if (!isPlainObject(item)) continue;
         const sCharWpm = clamp(optInt(item, 'charWpm', 20), 5, 60);
         const sEffWpm = clamp(optInt(item, 'effWpm', 10), 5, sCharWpm);
-        const totalChars = clamp(optInt(item, 'totalChars', 1), 1, 2000);
+        const sentRaw = optString(item, 'sentText', 'K').slice(0, 1200);
+        // Mastery stats only read totalChars characters of sentText, so assume all of it if missing
+        const sentLength = normalizeMorseText(stripLogPrefix(sentRaw)).length;
+        const totalChars = clamp(optInt(item, 'totalChars', sentLength), 1, 2000);
         const correctChars = clamp(optInt(item, 'correctChars', 0), 0, totalChars);
         const weakChars: string[] = [];
         if (Array.isArray(item.weakChars)) {
@@ -225,7 +230,6 @@ export function decodeLocalBackup(
             if (token) weakChars.push(token);
           }
         }
-        const sentRaw = optString(item, 'sentText', 'K').slice(0, 1200);
         const sCreated = optInt(item, 'createdAt', now);
         sessions.push({
           id: `session_${sCreated}_${i}`,

@@ -50,6 +50,7 @@ import {
 } from '../domain/models';
 import {
   type DrillScore,
+  gradedPortion,
   normalizeMorseText,
   scoreHeadCopy,
   scoreMorseCopy,
@@ -975,13 +976,10 @@ export function useAdhditController() {
       const copiedSub = state.echoAnswers.map((c) => c ?? '').join('');
       score = scoreMorseCopy(sentSub, copiedSub);
     } else {
-      const playedChars = state.playback.totalCharsPlayed;
-      const totalSentChars = state.groups.reduce((acc, g) => acc + g.length, 0);
-      const effectiveSent =
-        !state.audioFinished && playedChars < totalSentChars
-          ? state.groups.join('').slice(0, Math.max(1, playedChars))
-          : sentFull;
-      score = scoreMorseCopy(effectiveSent, state.copiedInput);
+      score = scoreMorseCopy(
+        gradedPortion(state.groups, state.playback.totalCharsPlayed, state.audioFinished),
+        state.copiedInput,
+      );
     }
 
     const p = profileRef.current;
@@ -1326,8 +1324,7 @@ export function useAdhditController() {
         })
       : state.adaptivePlan;
 
-    setDrillState((prev) => ({
-      ...prev,
+    const checked: Partial<DrillUiState> = {
       burstFeedback: { expected, actual: actualClean, exactMatch },
       burstCopiedHistory: updatedHistory,
       echoStreak: nextStreak,
@@ -1335,7 +1332,10 @@ export function useAdhditController() {
       adaptivePlan: nextPlan,
       effWpm: nextPlan.effectiveEffWpm,
       extraWordSpacing: nextPlan.effectiveExtraWordSpacing,
-    }));
+    };
+    // Update the ref now so the feedback guards hold before the next render
+    drillRef.current = { ...state, ...checked };
+    setDrillState((prev) => ({ ...prev, ...checked }));
 
     const runId = ++drillRunIdRef.current;
     audioRef.current?.stopImmediately();
@@ -1596,7 +1596,7 @@ export function useAdhditController() {
       if (remaining.length === 0) return;
       const priorChars = state.groups
         .slice(0, targetIndex)
-        .reduce((sum, g) => sum + g.length, 0);
+        .reduce((sum, g) => sum + normalizeMorseText(g).length, 0);
       void audioRef.current
         ?.playGroups({
           groups: remaining,
@@ -2063,12 +2063,15 @@ export function useAdhditController() {
     ensureKeyerUnlocked();
     straightKeyDownAtRef.current = performance.now();
     audioRef.current?.setStraightKeyState(true, profileRef.current.toneHz);
+    keyerRef.current = { ...keyerRef.current, keyDown: true };
     setKeyerState((prev) => ({ ...prev, keyDown: true }));
   }, [clearKeyerTimers, ensureKeyerUnlocked]);
 
   const onStraightKeyUp = useCallback(() => {
     if (keyerRef.current.mode !== 'STRAIGHT_KEY' || !keyerRef.current.keyDown) return;
     audioRef.current?.setStraightKeyState(false);
+    // Update the ref now: blur and visibilitychange can both release before the next render
+    keyerRef.current = { ...keyerRef.current, keyDown: false };
     const elapsed = Math.max(15, Math.round(performance.now() - straightKeyDownAtRef.current));
     const wpm = profileRef.current.charWpm;
     const feedback = classifyStraightKeyPress(elapsed, wpm);

@@ -44,6 +44,7 @@ test('a deploy waits for the user and only reloads the tab they update', async (
   await page.evaluate(() => navigator.serviceWorker.ready);
   const other = await context.newPage();
   await other.goto(url);
+  await expect(other.getByTestId('start_drill_button')).toBeVisible();
 
   await page.bringToFront();
   await page.getByTestId('start_drill_button').click();
@@ -66,6 +67,14 @@ test('a deploy waits for the user and only reloads the tab they update', async (
   await expect(page.getByTestId('update_banner')).toHaveCount(0);
 
   await page.getByTestId('abort_drill_button').click();
+
+  // The banner must not push the end of the Koch tab out of reach
+  await expect(page.getByTestId('update_banner')).toBeVisible();
+  await page.getByTestId('quick_config_drawer_toggle').click();
+  await page.mouse.move(195, 400);
+  await page.mouse.wheel(0, 5000);
+  await expect(page.getByRole('button', { name: /^Pitch/ })).toBeInViewport({ ratio: 1 });
+
   await page.getByTestId('update_reload_button').click();
   await expect(samePage(page)).toHaveCount(0);
   await expect(page.getByTestId('start_drill_button')).toBeVisible();

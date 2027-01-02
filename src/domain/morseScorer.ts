@@ -39,6 +39,19 @@ export function normalizeMorseText(text: string): string {
   return out;
 }
 
+/**
+ * The part of a continuous drill to grade. playedChars counts Morse characters only, so the
+ * spaces inside bursts such as "5NN CT" have to go before slicing. Grades at least one.
+ */
+export function gradedPortion(
+  groups: readonly string[],
+  playedChars: number,
+  audioFinished: boolean,
+): string {
+  const sent = normalizeMorseText(groups.join(''));
+  return audioFinished ? sent : sent.slice(0, Math.max(1, playedChars));
+}
+
 function makeCharStat(char: string, total: number, errors: number): CharStat {
   const accuracyPercent =
     total <= 0 ? 100 : Math.round(((total - errors) / total) * 100.0);

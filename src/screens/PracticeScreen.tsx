@@ -166,7 +166,7 @@ export function PracticeScreen(props: PracticeScreenProps) {
   }, [drillState, props]);
 
   return (
-    <div className="h-full w-full flex flex-col">
+    <div className="flex-1 min-h-0 w-full flex flex-col">
       {drillState.sprintStopPromptVisible && (
         <div
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65"

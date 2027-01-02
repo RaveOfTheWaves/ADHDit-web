@@ -116,3 +116,33 @@ test('keyer stops sending when the window loses focus', async ({ page }) => {
   // A held dit never pauses long enough to decode, so new text proves the keyer went idle
   await expect(decoded).not.toHaveText(idle);
 });
+
+test('Replay in the same frame as Check does not freeze a burst', async ({ page }) => {
+  await openApp(page);
+  await page.getByTestId('tab_on_air').click();
+  await page.getByTestId('onair_start_burst_button').click();
+  await expect(page.getByTestId('dx_burst_verify_button')).toBeVisible();
+  await page.evaluate(() => {
+    const byId = (id: string) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+    byId('dx_burst_verify_button')?.click();
+    byId('copy_key_replay')?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+  });
+  await expect(page.getByText(/Burst 2\//)).toBeVisible();
+});
+
+test('straight key sends one element when several focus-loss events arrive', async ({ page }) => {
+  await openApp(page);
+  await page.getByTestId('tab_on_air').click();
+  await page.getByRole('button', { name: 'Keyer' }).click();
+  await page.waitForFunction(() => window.keyerReady);
+  await page.getByTestId('keyer_mode_straight_key').click();
+  await page.keyboard.down('Space');
+  await expect(page.getByText('KEY DOWN · TRANSMITTING')).toBeVisible();
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { value: true });
+    window.dispatchEvent(new Event('blur'));
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  // One dit or one dah, depending on how long the press lasted
+  await expect(page.getByTestId('keyer_decoded_text')).toHaveText(/^[ET]$/);
+});
