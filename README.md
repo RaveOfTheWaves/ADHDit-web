@@ -20,7 +20,13 @@ A 100% client-side, offline-first Web Progressive Web App (PWA) for learning and
 - **Adaptive Overload Guard & Sprint Timer**: Automatic frustration/overload protection and focused sprint sessions designed for sustainable practice.
 - **41-Character Mastery Matrix & Stats**: Detailed per-character accuracy heatmap, streaks, and session history stored locally in IndexedDB / LocalStorage.
 - **Byte-Compatible `formatVersion: 1` JSON Backups**: Export and import local progress JSON files directly compatible with the upstream Android app.
-- **Dark & Light Themes**: Full dark and light visual themes with bundled Space Grotesk, Plus Jakarta Sans, and JetBrains Mono fonts.
+- **Dark & Light Themes**: Full dark and light visual themes with bundled Space Grotesk, Plus Jakarta Sans, and JetBrains Mono fonts, plus an optional OpenDyslexic font for dyslexic readers. Font licences are in [`public/fonts/OFL.txt`](./public/fonts/OFL.txt).
+
+## Dyslexia-friendly Font
+
+Go to **Settings** and turn on **Dyslexia-friendly Font** to show the whole app in [OpenDyslexic](https://opendyslexic.org/). It is off by default, remembered in your browser, works offline, and is not included in backups.
+
+<img src="docs/screenshots/dyslexia-font-setting.jpg" width="260" alt="Settings screen with Dyslexia-friendly Font switched on and text shown in OpenDyslexic" />
 
 ## Quick Start
 

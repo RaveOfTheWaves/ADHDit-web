@@ -40,6 +40,7 @@ This repository tracks design and functionality parity with the upstream Android
 | **Backup Import / Export** | Android Storage Access Framework (SAF) | Browser file download / `<input type="file">` picker (same `formatVersion: 1` JSON payload) |
 | **Offline Distribution** | APK / Play Store install | Service Worker + Web App Manifest via `vite-plugin-pwa` (Workbox) |
 | **Mastery stats for drills finished early** | Unplayed characters count as misses | Only graded characters count (`totalChars` limits `sentText`); spaces in head-copied bursts are not graded |
+| Dyslexia-friendly font | Not available | Settings toggle swaps all text to OpenDyslexic; stored per browser, not part of the backup document |
 
 ## How to Sync Upstream Changes
 
