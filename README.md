@@ -1,5 +1,7 @@
 # ADHDit-web
 
+**Open the app:** https://adhdit-web.proxy-test-fw.workers.dev
+
 A 100% client-side, offline-first Web Progressive Web App (PWA) for learning and practicing Morse code (CW) using the LCWO Koch Method.
 
 **Upstream project:** This web PWA follows [measterct/ADHDit](https://github.com/measterct/ADHDit) (Android) for design and functionality parity. See [`UPSTREAM_PARITY.md`](./UPSTREAM_PARITY.md) for the synced upstream commit, feature parity matrix, and platform deltas.
