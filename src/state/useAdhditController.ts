@@ -50,6 +50,7 @@ import {
 } from '../domain/models';
 import {
   type DrillScore,
+  gradedPortion,
   normalizeMorseText,
   scoreHeadCopy,
   scoreMorseCopy,
@@ -975,13 +976,10 @@ export function useAdhditController() {
       const copiedSub = state.echoAnswers.map((c) => c ?? '').join('');
       score = scoreMorseCopy(sentSub, copiedSub);
     } else {
-      const playedChars = state.playback.totalCharsPlayed;
-      const totalSentChars = state.groups.reduce((acc, g) => acc + g.length, 0);
-      const effectiveSent =
-        !state.audioFinished && playedChars >= 1 && playedChars < totalSentChars
-          ? state.groups.join('').slice(0, playedChars)
-          : sentFull;
-      score = scoreMorseCopy(effectiveSent, state.copiedInput);
+      score = scoreMorseCopy(
+        gradedPortion(state.groups, state.playback.totalCharsPlayed, state.audioFinished),
+        state.copiedInput,
+      );
     }
 
     const p = profileRef.current;
@@ -1181,14 +1179,9 @@ export function useAdhditController() {
         setDrillState((prev) => ({ ...prev, phase: 'RUNNING', elapsedSec: 0 }));
         drillRef.current = { ...drillRef.current, phase: 'RUNNING', elapsedSec: 0 };
 
+        // Runs for the whole drill: answers and replays bump drillRunIdRef, so it must not be
+        // tied to runId. stopAllTimersAndAudio() clears it on finish, abort, and restart.
         elapsedTimerRef.current = window.setInterval(() => {
-          if (drillRunIdRef.current !== runId || drillRef.current.phase !== 'RUNNING') {
-            if (elapsedTimerRef.current !== null) {
-              window.clearInterval(elapsedTimerRef.current);
-              elapsedTimerRef.current = null;
-            }
-            return;
-          }
           setDrillState((prev) => ({ ...prev, elapsedSec: prev.elapsedSec + 1 }));
         }, 1000);
 
@@ -1331,8 +1324,7 @@ export function useAdhditController() {
         })
       : state.adaptivePlan;
 
-    setDrillState((prev) => ({
-      ...prev,
+    const checked: Partial<DrillUiState> = {
       burstFeedback: { expected, actual: actualClean, exactMatch },
       burstCopiedHistory: updatedHistory,
       echoStreak: nextStreak,
@@ -1340,7 +1332,10 @@ export function useAdhditController() {
       adaptivePlan: nextPlan,
       effWpm: nextPlan.effectiveEffWpm,
       extraWordSpacing: nextPlan.effectiveExtraWordSpacing,
-    }));
+    };
+    // Update the ref now so the feedback guards hold before the next render
+    drillRef.current = { ...state, ...checked };
+    setDrillState((prev) => ({ ...prev, ...checked }));
 
     const runId = ++drillRunIdRef.current;
     audioRef.current?.stopImmediately();
@@ -1576,6 +1571,9 @@ export function useAdhditController() {
   const replayCurrentItem = useCallback(() => {
     const state = drillRef.current;
     if (state.phase !== 'RUNNING') return;
+    // While feedback shows, the advance to the next item is pending on the current run id.
+    // Replaying here would cancel it and leave the drill stuck.
+    if (state.echoFeedback !== null || state.burstFeedback !== null) return;
     const runId = ++drillRunIdRef.current;
     audioRef.current?.stopImmediately();
 
@@ -1598,7 +1596,7 @@ export function useAdhditController() {
       if (remaining.length === 0) return;
       const priorChars = state.groups
         .slice(0, targetIndex)
-        .reduce((sum, g) => sum + g.length, 0);
+        .reduce((sum, g) => sum + normalizeMorseText(g).length, 0);
       void audioRef.current
         ?.playGroups({
           groups: remaining,
@@ -2065,12 +2063,15 @@ export function useAdhditController() {
     ensureKeyerUnlocked();
     straightKeyDownAtRef.current = performance.now();
     audioRef.current?.setStraightKeyState(true, profileRef.current.toneHz);
+    keyerRef.current = { ...keyerRef.current, keyDown: true };
     setKeyerState((prev) => ({ ...prev, keyDown: true }));
   }, [clearKeyerTimers, ensureKeyerUnlocked]);
 
   const onStraightKeyUp = useCallback(() => {
     if (keyerRef.current.mode !== 'STRAIGHT_KEY' || !keyerRef.current.keyDown) return;
     audioRef.current?.setStraightKeyState(false);
+    // Update the ref now: blur and visibilitychange can both release before the next render
+    keyerRef.current = { ...keyerRef.current, keyDown: false };
     const elapsed = Math.max(15, Math.round(performance.now() - straightKeyDownAtRef.current));
     const wpm = profileRef.current.charWpm;
     const feedback = classifyStraightKeyPress(elapsed, wpm);

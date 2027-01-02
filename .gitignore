@@ -6,6 +6,10 @@ dist/
 dist-ssr/
 .wrangler/
 
+# Browser test output
+test-results/
+playwright-report/
+
 # Local env & overrides
 *.local
 .env

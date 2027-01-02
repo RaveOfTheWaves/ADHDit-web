@@ -980,6 +980,24 @@ function CwKeyerTrainerPane({
     onStraightKeyUp,
   ]);
 
+  // Losing focus swallows the keyup/pointerup, so release everything or the keyer sends forever
+  useEffect(() => {
+    const releaseAll = () => {
+      onIambicDitChanged(false);
+      onIambicDahChanged(false);
+      onStraightKeyUp();
+    };
+    const onVisibility = () => {
+      if (document.hidden) releaseAll();
+    };
+    window.addEventListener('blur', releaseAll);
+    document.addEventListener('visibilitychange', onVisibility);
+    return () => {
+      window.removeEventListener('blur', releaseAll);
+      document.removeEventListener('visibilitychange', onVisibility);
+    };
+  }, [onIambicDahChanged, onIambicDitChanged, onStraightKeyUp]);
+
   const activePrompt = keyerState.prompts[keyerState.promptIndex] ?? null;
   const ditMs = ditMsForWpm(profile.charWpm);
 

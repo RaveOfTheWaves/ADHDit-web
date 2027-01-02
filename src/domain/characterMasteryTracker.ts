@@ -29,10 +29,11 @@ export function stripLogPrefix(sent: string): string {
 }
 
 export function computeMasteryMatrix(
-  sessions: readonly Pick<
+  sessions: readonly (Pick<
     PracticeSessionDoc,
     'copyMode' | 'sentText' | 'copiedText' | 'accuracyPercent' | 'weakChars'
-  >[],
+  > &
+    Partial<Pick<PracticeSessionDoc, 'totalChars'>>)[],
   highestUnlockedLesson: number,
 ): CharMasteryCell[] {
   const unlockedCount = clamp(Math.trunc(highestUnlockedLesson), 1, MAX_LESSON) + 1;
@@ -43,6 +44,9 @@ export function computeMasteryMatrix(
     if (!session.sentText.trim()) continue;
     const cleanSent = stripLogPrefix(session.sentText);
     if (!cleanSent.trim()) continue;
+    // sentText holds the whole generated drill, but totalChars only counts what was graded.
+    // Drills finished early must not count the unplayed remainder as misses.
+    const gradedSent = normalizeMorseText(cleanSent).slice(0, session.totalChars);
 
     if (
       session.copyMode === 'HEAD_COPY' ||
@@ -53,17 +57,16 @@ export function computeMasteryMatrix(
           .map((w) => w[0]?.toUpperCase())
           .filter((c): c is string => Boolean(c)),
       );
-      const sentNorm = normalizeMorseText(cleanSent);
       const failRate = clamp(100 - Math.trunc(session.accuracyPercent), 0, 100) / 100.0;
-      for (let i = 0; i < sentNorm.length; i++) {
-        const ch = sentNorm[i];
+      for (let i = 0; i < gradedSent.length; i++) {
+        const ch = gradedSent[i];
         totals.set(ch, (totals.get(ch) ?? 0) + 1);
         if (weakSet.has(ch) && failRate > 0.0) {
           errors.set(ch, (errors.get(ch) ?? 0) + 1);
         }
       }
     } else {
-      const scored = scoreMorseCopy(cleanSent, session.copiedText);
+      const scored = scoreMorseCopy(gradedSent, session.copiedText);
       for (const stat of scored.charStats) {
         totals.set(stat.char, (totals.get(stat.char) ?? 0) + stat.total);
         errors.set(stat.char, (errors.get(stat.char) ?? 0) + stat.errors);

@@ -43,6 +43,7 @@ import {
 } from './localBackupCodec';
 import type { DrillTrack, PracticeSessionDoc } from './models';
 import {
+  gradedPortion,
   normalizeMorseText,
   scoreHeadCopy,
   scoreMorseCopy,
@@ -422,5 +423,45 @@ describe('Domain Generators, QSO Simulator, and QSO Logbook Mastery', () => {
     expect(promptsForDeck('POTA', 3)).toContain('CQ POTA');
     expect(promptsForDeck('CONTEST', 3)).toContain('CQ TEST');
     expect(promptsForDeck('FREE_KEY', 3)).toEqual([]);
+  });
+
+  it('ignores the unplayed remainder of drills finished early', () => {
+    const base = { accuracyPercent: 100, weakChars: [] };
+    const early = [
+      { ...base, copyMode: 'TAP_PAD' as const, sentText: 'KMU RKM URK', copiedText: 'KM', totalChars: 2 },
+      {
+        ...base,
+        copyMode: 'HEAD_COPY' as const,
+        sentText: 'KM UR',
+        copiedText: '1/1 bursts head-copied',
+        totalChars: 2,
+      },
+    ];
+    const matrix = computeMasteryMatrix(early, 3);
+    const cell = (ch: string) => matrix.find((c) => c.char === ch);
+    expect(cell('K')).toMatchObject({ attempts: 2, errors: 0, accuracyPercent: 100 });
+    expect(cell('M')).toMatchObject({ attempts: 2, errors: 0, accuracyPercent: 100 });
+    expect(cell('U')).toMatchObject({ attempts: 0, tier: 'UNDRILLED' });
+  });
+
+  it('does not grade spaces inside head-copied bursts', () => {
+    const score = scoreHeadCopy(['5NN CT', 'TU K'], [true, false]);
+    expect(score.totalChars).toBe(8);
+    expect(score.weakChars).not.toContain(' ');
+  });
+
+  it('grades only the played characters, without counting spaces inside bursts', () => {
+    const groups = ['NR TT4', '5NN CT'];
+    expect(gradedPortion(groups, 3, false)).toBe('NRT');
+    expect(gradedPortion(groups, 10, false)).toBe('NRTT45NNCT');
+    expect(gradedPortion(groups, 0, false)).toBe('N');
+    expect(gradedPortion(groups, 0, true)).toBe('NRTT45NNCT');
+  });
+
+  it('assumes the whole drill was graded when a backup session has no totalChars', () => {
+    const res = decodeLocalBackup(
+      JSON.stringify({ app: 'ADHDit', progress: {}, sessions: [{ sentText: '[QSO POTA] KM UR' }] }),
+    );
+    expect(res.ok && res.payload.sessions[0].totalChars).toBe(4);
   });
 });

@@ -34,6 +34,9 @@ npm run dev
 # Run unit & golden-vector contract tests
 npm test
 
+# Run browser tests against the production build (first time: npx playwright install chromium)
+npm run build && npm run test:e2e
+
 # Type-check and build production PWA bundle
 npm run build
 
@@ -65,7 +68,7 @@ npm run cf:deploy
 
 This repository includes GitHub Actions workflows for CI and automated Cloudflare Workers deployment:
 
-- **CI ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml))**: Runs `npm ci`, `npm test`, `npm run build`, and `npx wrangler deploy --dry-run` on pull requests and pushes to `main`.
+- **CI ([`.github/workflows/ci.yml`](./.github/workflows/ci.yml))**: Runs `npm ci`, `npm test`, `npm run build`, `npx wrangler deploy --dry-run`, and the Playwright browser tests on pull requests and pushes to `main`.
 - **Scheduled Deploy ([`.github/workflows/deploy-worker-scheduled.yml`](./.github/workflows/deploy-worker-scheduled.yml))**: Runs every 3 hours (`0 */3 * * *`). It checks the latest successful GitHub `production` deployment SHA against `main` HEAD and only runs tests, builds, and publishes via `npx wrangler deploy` when `main` has moved.
 - **Manual Deploy ([`.github/workflows/deploy-worker-manual.yml`](./.github/workflows/deploy-worker-manual.yml))**: Triggered on demand via `workflow_dispatch` from the **Actions** tab. Includes an optional `dry_run` boolean input (`false` by default) to build and run `npx wrangler deploy --dry-run` without publishing or requiring Cloudflare secrets. Live manual deploys target the `production` environment so the scheduled workflow recognizes the deployed commit.
 
