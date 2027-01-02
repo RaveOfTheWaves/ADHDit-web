@@ -21,6 +21,49 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'OpenDyslexic';
+  src: url('/fonts/opendyslexic-400.woff2') format('woff2');
+  size-adjust: 88%;
+  font-weight: 400 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'OpenDyslexic';
+  src: url('/fonts/opendyslexic-700.woff2') format('woff2');
+  size-adjust: 88%;
+  font-weight: 600 700;
+  font-display: swap;
+}
+
+/* Font stacks. The dyslexia-friendly setting swaps all three. */
+:root {
+  --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  --font-heading: 'Space Grotesk', system-ui, sans-serif;
+  --font-cw: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+}
+
+:root[data-font='dyslexic'] {
+  --font-body: 'OpenDyslexic', system-ui, sans-serif;
+  --font-heading: 'OpenDyslexic', system-ui, sans-serif;
+  --font-cw: 'OpenDyslexic', ui-monospace, monospace;
+}
+
+/* OpenDyslexic is much wider: drop the added tracking and wrap instead of cutting text off. */
+:root[data-font='dyslexic'] body * {
+  letter-spacing: normal !important;
+}
+
+:root[data-font='dyslexic'] .tab-label {
+  font-size: 9.5px;
+}
+
+:root[data-font='dyslexic'] .truncate {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 /* Precision Radio Console (Dark Signature Palette — matching Android Color.kt) */
 :root,
 html.dark {
@@ -109,16 +152,16 @@ body,
   padding: 0;
   background-color: var(--bg);
   color: var(--text-primary);
-  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  font-family: var(--font-body);
   overscroll-behavior: none;
 }
 
 .font-display {
-  font-family: 'Space Grotesk', system-ui, sans-serif;
+  font-family: var(--font-heading);
 }
 
 .font-mono-cw {
-  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  font-family: var(--font-cw);
 }
 
 /* Tactile CW Pads & Keyer Paddles: prevent iOS zoom, selection, and callout */

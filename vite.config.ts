@@ -17,6 +17,9 @@ export default defineConfig({
         'fonts/space_grotesk.ttf',
         'fonts/plus_jakarta_sans.ttf',
         'fonts/jetbrains_mono.ttf',
+        'fonts/opendyslexic-400.woff2',
+        'fonts/opendyslexic-700.woff2',
+        'fonts/OFL.txt',
         'worklets/cw-processor.js',
       ],
       manifest: {

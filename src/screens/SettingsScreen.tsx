@@ -6,6 +6,7 @@ import {
   Shield,
   Sun,
   Trash2,
+  Type,
   Upload,
   Volume2,
 } from 'lucide-react';
@@ -17,6 +18,7 @@ import {
   type PadLayout,
   type UserProgressDoc,
 } from '../domain/models';
+import { readDyslexicFont, saveDyslexicFont } from '../state/fontPreference';
 
 export function SettingsScreen({
   profile,
@@ -58,6 +60,7 @@ export function SettingsScreen({
   onImportBackup: (rawJson: string) => void;
   onResetLocalData: () => void;
 }) {
+  const [dyslexicFont, setDyslexicFont] = useState(readDyslexicFont);
   const [showResetDialog, setShowResetDialog] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -397,6 +400,28 @@ export function SettingsScreen({
             onChange={onToggleTheme}
             ariaLabel="Toggle dark radio console theme"
             testId="theme_switch"
+          />
+        </div>
+
+        {/* Font Switch */}
+        <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <Type className="w-5 h-5" style={{ color: 'var(--primary)' }} />
+            <div>
+              <div className="text-sm font-medium">Dyslexia-friendly Font</div>
+              <div className="text-xs" style={{ color: 'var(--text-secondary)' }}>
+                {dyslexicFont ? 'OpenDyslexic' : 'Standard radio console fonts'}
+              </div>
+            </div>
+          </div>
+          <ToggleSwitch
+            checked={dyslexicFont}
+            onChange={(enabled) => {
+              saveDyslexicFont(enabled);
+              setDyslexicFont(enabled);
+            }}
+            ariaLabel="Toggle dyslexia-friendly font"
+            testId="dyslexic_font_switch"
           />
         </div>
       </section>

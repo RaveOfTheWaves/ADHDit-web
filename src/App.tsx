@@ -158,7 +158,7 @@ export function App() {
                 }}
               >
                 <Icon className="w-5 h-5" />
-                <span className="text-[11px] font-semibold">{label}</span>
+                <span className="tab-label text-[11px] font-semibold">{label}</span>
               </button>
             );
           })}
@@ -324,7 +324,7 @@ export function App() {
                 >
                   <Icon className="w-5 h-5" />
                 </div>
-                <span className="text-[11px] font-semibold">{label}</span>
+                <span className="tab-label text-[11px] font-semibold">{label}</span>
               </button>
             );
           })}
