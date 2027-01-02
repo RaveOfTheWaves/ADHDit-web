@@ -413,17 +413,22 @@ export function SettingsScreen({
             className="font-mono-cw text-[11px] font-semibold"
             style={{ color: 'var(--secondary)' }}
           >
-            100% OFFLINE &amp; PRIVATE PWA
+            WORKS OFFLINE &amp; KEEPS DATA LOCAL
           </span>
         </div>
         <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-          All LCWO lesson unlocks, Farnsworth speed settings, practice logs, and QSO logs are
-          stored strictly in your browser (IndexedDB + offline Service Worker)—ready for POTA
-          parks with zero cell signal.
+          Your lesson progress, settings, practice logs, and QSO logs are saved in this browser
+          (IndexedDB) and never uploaded. They leave your device only if you export or share a
+          backup. Clearing site data erases them, so back up now and then.
+        </p>
+        <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+          Once the app has loaded online, it works offline—ready for POTA parks with zero cell
+          signal.
         </p>
         <p className="text-xs leading-relaxed">
-          Zero servers · Zero accounts · Zero ads · Zero trackers. All CW audio is synthesized
-          locally via Web AudioWorklet.
+          No accounts · No ads · No analytics or trackers. Cloudflare serves the app files and,
+          like any web host, sees request details such as your IP address. CW audio is generated
+          on your device. Spoken reveals use your browser&apos;s voices, some of which work online.
         </p>
       </section>
 
@@ -497,6 +502,42 @@ export function SettingsScreen({
           <Trash2 className="w-4 h-4" />
           Reset All Local Progress &amp; Data
         </button>
+      </section>
+
+      {/* About */}
+      <section
+        data-testid="about_card"
+        className="rounded-[22px] border p-4.5 space-y-2"
+        style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--outline-variant)' }}
+      >
+        <div
+          className="font-mono-cw text-[11px] font-semibold"
+          style={{ color: 'var(--primary)' }}
+        >
+          ABOUT
+        </div>
+        <p className="text-sm font-semibold">ADHDit was created by measterct.</p>
+        <p className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+          measterct wrote the original Android app and its design. This web version follows it.
+          MIT License, copyright (c) 2026 measterct.
+        </p>
+        <div className="flex flex-col items-start text-sm font-semibold">
+          {[
+            ['Web app source code', 'https://github.com/RaveOfTheWaves/ADHDit-web'],
+            ['Original Android app', 'https://github.com/measterct/ADHDit'],
+          ].map(([label, href]) => (
+            <a
+              key={href}
+              href={href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="py-2 underline underline-offset-2"
+              style={{ color: 'var(--primary)' }}
+            >
+              {label}
+            </a>
+          ))}
+        </div>
       </section>
 
       {showResetDialog && (
